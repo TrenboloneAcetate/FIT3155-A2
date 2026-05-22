@@ -23,8 +23,9 @@ def ukkonen(txt):
 
     for i in range(0, len(txt)): # Separate phase and suffix start pos
         global_end[0] = i # Leaf edges end at i
+        rule_3 = False 
 
-        for j in range(0, i + 1): # Extension
+        for j in range(last_j, i + 1): # Extension
             curr_node = root 
             curr_pos = j # Where to insert
         
@@ -54,16 +55,17 @@ def ukkonen(txt):
                     existing_child = existing_edge.child
                     match_len = 0 
 
-                    print("Conflict at suffix:", curr_pos)
-                    print("Existing edge:", txt[existing_edge.start_i: existing_end + 1])
-                    print("New suffix:", txt[curr_pos:])
+                    print("Extension j: ", j, "phase i: ", i)
+                    print("Existing edge: ", txt[existing_edge.start_i: existing_end + 1])
+                    print("Curr extension: ", txt[curr_pos: i + 1])
                     while existing_start <= existing_end and curr_pos <= i and txt[existing_start] == txt[curr_pos]: # Stop at i 
                         match_len += 1
                         curr_pos += 1
                         existing_start += 1
 
                     if curr_pos > i: # Matched all of txt[j... i], already represented/exists
-                            break # Rule 3, do nothing 
+                        rule_3 = True 
+                        break # Rule 3, do nothing 
 
                     if match_len == existing_end - existing_edge.start_i + 1: # Checking for full match
                         curr_node = existing_edge.child
@@ -86,3 +88,11 @@ def ukkonen(txt):
                     print("Internal children:", new_internal_node.children.keys())
 
                     break
+            if rule_3 == True: 
+                break
+        if rule_3 == True:
+            last_j = j
+        else:
+            last_j = i + 1
+
+ukkonen("abcab")
